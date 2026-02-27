@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplying Polynomials – The Box Method</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fira+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1923;
+    --card: #16232e;
+    --accent: #00d4aa;
+    --accent2: #ff6b6b;
+    --accent3: #ffd166;
+    --text: #e8f4f0;
+    --muted: #6b8fa3;
+    --box-border: #00d4aa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Slide Container ── */
+  #slideshow {
+    width: min(860px, 96vw);
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 520px;
+    animation: fadeSlide .45s ease both;
+  }
+  .slide.active { display: flex; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Typography ── */
+  .slide-label {
+    font-size: .75rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .5rem;
+    font-weight: 700;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-weight: 900;
+    line-height: 1.1;
+    text-align: center;
+    margin-bottom: .6rem;
+  }
+  h2 {
+    font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .subtitle {
+    font-size: 1.05rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+  .accent  { color: var(--accent); }
+  .accent2 { color: var(--accent2); }
+  .accent3 { color: var(--accent3); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1.5px solid #1e3448;
+    border-radius: 16px;
+    padding: 1.4rem 1.8rem;
+    max-width: 700px;
+    width: 100%;
+    margin-top: .8rem;
+  }
+
+  /* ── Box Grid ── */
+  .box-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: .6rem;
+  }
+  .box-label-row {
+    display: flex;
+    margin-left: 72px;
+  }
+  .box-label-row .lbl,
+  .box-row .lbl {
+    width: 72px;
+    height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fira Mono', monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .box-label-row .lbl { color: var(--accent); }
+  .box-row .lbl { color: var(--accent2); justify-content: flex-end; padding-right: 10px; }
+
+  .box-row { display: flex; }
+
+  .cell {
+    width: 72px; height: 72px;
+    border: 2px solid #1d3a50;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fira Mono', monospace;
+    font-size: .95rem;
+    font-weight: 700;
+    color: transparent;
+    transition: background .3s, color .3s, border-color .3s;
+    position: relative;
+  }
+  .cell.fill { color: var(--text); background: #1a3042; border-color: var(--box-border); }
+  .cell.highlight { background: #0e3d30; border-color: var(--accent); color: var(--accent); }
+  .cell.highlight2 { background: #3a1a1a; border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── Steps list ── */
+  .steps { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+  .steps li {
+    display: flex; align-items: flex-start; gap: .7rem;
+    font-size: 1rem; line-height: 1.5;
+  }
+  .step-num {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 900;
+    font-size: .8rem;
+    border-radius: 50%;
+    min-width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+
+  /* ── Big Equation ── */
+  .equation {
+    font-family: 'Fira Mono', monospace;
+    font-size: clamp(1.2rem, 4vw, 1.9rem);
+    font-weight: 700;
+    text-align: center;
+    padding: .6rem 0;
+  }
+  .eq-arrow {
+    font-size: 1.3rem;
+    color: var(--muted);
+    margin: .3rem 0;
+    text-align: center;
+  }
+
+  /* ── Title-slide graphic ── */
+  .hero-icon {
+    font-size: 3.5rem;
+    margin-bottom: .8rem;
+    animation: bounce 2s ease infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+
+  /* ── Progress bar ── */
+  #progress-bar {
+    width: min(860px, 96vw);
+    height: 4px;
+    background: #1e3448;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  /* ── Controls ── */
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 16px;
+  }
+  button {
+    background: var(--card);
+    border: 1.5px solid #1e3448;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    padding: .5rem 1.3rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  button:hover { background: #1e3448; border-color: var(--accent); }
+  button:disabled { opacity: .35; cursor: default; }
+  #slide-counter { color: var(--muted); font-size: .9rem; min-width: 70px; text-align: center; }
+
+  /* ── Animate-in helpers ── */
+  .reveal { opacity: 0; animation: fadeSlide .5s ease both; }
+  .d1 { animation-delay: .1s; } .d2 { animation-delay: .25s; }
+  .d3 { animation-delay: .4s; } .d4 { animation-delay: .55s; }
+  .d5 { animation-delay: .7s; }
+
+  /* ── two-col layout ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    width: 100%;
+    max-width: 720px;
+    margin-top: .8rem;
+  }
+  .mini-card {
+    background: var(--card);
+    border: 1.5px solid #1e3448;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+  }
+  .mini-card h3 { font-size: .95rem; font-weight: 900; margin-bottom: .5rem; color: var(--accent3); }
+
+  /* trinomial box wider cells */
+  .cell.wide { width: 88px; }
+  .lbl.wide  { width: 88px; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<div id="slideshow">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide active" id="s1">
+    <div class="hero-icon">📦</div>
+    <div class="slide-label reveal d1">Algebra 1 · Polynomial Multiplication</div>
+    <h1 class="reveal d2">The <span class="accent">Box Method</span></h1>
+    <p class="subtitle reveal d3">A clear, organized way to multiply polynomials — no terms get left behind.</p>
+    <div class="card reveal d4" style="margin-top:1.2rem; text-align:center; padding:1rem 1.5rem;">
+      <p style="font-size:.95rem; color:var(--muted);">We'll cover two cases:</p>
+      <p style="font-size:1.05rem; font-weight:700; margin-top:.4rem;">
+        <span class="accent">Binomial × Binomial</span>
+        &nbsp;&nbsp;and&nbsp;&nbsp;
+        <span class="accent2">Binomial × Trinomial</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: What is the Box Method -->
+  <div class="slide" id="s2">
+    <div class="slide-label">The Big Idea</div>
+    <h2>What is the <span class="accent">Box Method</span>?</h2>
+    <div class="card">
+      <ul class="steps">
+        <li class="reveal d1">
+          <span class="step-num">1</span>
+          <span>Draw a box (grid) — <strong>one column per term</strong> of the first polynomial, <strong>one row per term</strong> of the second.</span>
+        </li>
+        <li class="reveal d2">
+          <span class="step-num">2</span>
+          <span>Write each term of the <span class="accent">first polynomial</span> across the <strong>top</strong>.</span>
+        </li>
+        <li class="reveal d3">
+          <span class="step-num">3</span>
+          <span>Write each term of the <span class="accent2">second polynomial</span> down the <strong>left side</strong>.</span>
+        </li>
+        <li class="reveal d4">
+          <span class="step-num">4</span>
+          <span><strong>Multiply</strong> the header and side label for each cell — fill in the product.</span>
+        </li>
+        <li class="reveal d5">
+          <span class="step-num">5</span>
+          <span><strong>Combine like terms</strong> from all cells to get your final answer.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Binomial × Binomial Setup -->
+  <div class="slide" id="s3">
+    <div class="slide-label">Example 1 · Binomial × Binomial</div>
+    <h2>Let's multiply <span class="accent">(x + 3)(x + 5)</span></h2>
+    <p class="subtitle" style="margin-bottom:.8rem;">Step 1 — Set up the box with the terms as labels.</p>
+    <div class="box-wrap reveal d2">
+      <div class="box-label-row">
+        <div class="lbl">x</div>
+        <div class="lbl">+3</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">x</div>
+        <div class="cell" id="b1a"></div>
+        <div class="cell" id="b1b"></div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">+5</div>
+        <div class="cell" id="b1c"></div>
+        <div class="cell" id="b1d"></div>
+      </div>
+    </div>
+    <p class="subtitle reveal d3" style="margin-top:.9rem; font-size:.9rem;">The box is empty — now we'll fill it in!</p>
+  </div>
+
+  <!-- SLIDE 4: Binomial × Binomial Fill -->
+  <div class="slide" id="s4">
+    <div class="slide-label">Example 1 · Binomial × Binomial</div>
+    <h2>Step 2 — <span class="accent">Fill in each cell</span></h2>
+    <p class="subtitle" style="margin-bottom:.8rem;">Multiply the column header by the row label for each cell.</p>
+    <div class="box-wrap">
+      <div class="box-label-row">
+        <div class="lbl">x</div>
+        <div class="lbl">+3</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">x</div>
+        <div class="cell fill highlight" id="c1a">x²</div>
+        <div class="cell fill" id="c1b">3x</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">+5</div>
+        <div class="cell fill" id="c1c">5x</div>
+        <div class="cell fill highlight2" id="c1d">15</div>
+      </div>
+    </div>
+    <div class="card reveal d3" style="margin-top:1rem; padding:.9rem 1.4rem;">
+      <p style="font-size:.95rem;">x · x = <span class="accent">x²</span> &nbsp;|&nbsp; 3 · x = <span class="accent">3x</span> &nbsp;|&nbsp; 5 · x = <span class="accent">5x</span> &nbsp;|&nbsp; 3 · 5 = <span class="accent2">15</span></p>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Binomial × Binomial Combine -->
+  <div class="slide" id="s5">
+    <div class="slide-label">Example 1 · Binomial × Binomial</div>
+    <h2>Step 3 — <span class="accent3">Combine Like Terms</span></h2>
+    <div class="box-wrap reveal d1">
+      <div class="box-label-row">
+        <div class="lbl">x</div>
+        <div class="lbl">+3</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">x</div>
+        <div class="cell fill highlight">x²</div>
+        <div class="cell fill highlight" style="border-color:var(--accent3); background:#2e2700; color:var(--accent3);">3x</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl">+5</div>
+        <div class="cell fill highlight" style="border-color:var(--accent3); background:#2e2700; color:var(--accent3);">5x</div>
+        <div class="cell fill highlight2">15</div>
+      </div>
+    </div>
+    <div class="card reveal d2" style="margin-top:1rem;">
+      <div class="equation">x² &nbsp;+&nbsp; <span class="accent3">3x + 5x</span> &nbsp;+&nbsp; 15</div>
+      <div class="eq-arrow">↓ Combine the middle terms</div>
+      <div class="equation" style="color:var(--accent);">x² + 8x + 15</div>
+    </div>
+    <p class="subtitle reveal d3" style="margin-top:.6rem; font-size:.9rem;"><strong>(x + 3)(x + 5) = x² + 8x + 15</strong> ✓</p>
+  </div>
+
+  <!-- SLIDE 6: Negative coefficients -->
+  <div class="slide" id="s6">
+    <div class="slide-label">Example 2 · With Negatives</div>
+    <h2>What about <span class="accent">(2x − 1)(x + 4)</span>?</h2>
+    <p class="subtitle" style="margin-bottom:.8rem;">Same process — just watch those signs!</p>
+    <div class="box-wrap reveal d2">
+      <div class="box-label-row">
+        <div class="lbl accent">2x</div>
+        <div class="lbl accent">−1</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">x</div>
+        <div class="cell fill highlight">2x²</div>
+        <div class="cell fill">−x</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">+4</div>
+        <div class="cell fill">8x</div>
+        <div class="cell fill highlight2">−4</div>
+      </div>
+    </div>
+    <div class="card reveal d3" style="margin-top:1rem;">
+      <div class="equation">2x² &nbsp;+&nbsp; <span class="accent3">−x + 8x</span> &nbsp;+&nbsp; (−4)</div>
+      <div class="eq-arrow">↓</div>
+      <div class="equation" style="color:var(--accent);">2x² + 7x − 4</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Binomial × Trinomial Intro -->
+  <div class="slide" id="s7">
+    <div class="slide-label">Example 3 · Binomial × Trinomial</div>
+    <h2>Now let's try <span class="accent2">(x + 2)(x² + 3x + 4)</span></h2>
+    <p class="subtitle" style="margin-bottom:.8rem;">The box just gets wider — 3 columns, 2 rows.</p>
+    <div class="box-wrap reveal d2">
+      <div class="box-label-row">
+        <div class="lbl wide accent">x²</div>
+        <div class="lbl wide accent">+3x</div>
+        <div class="lbl wide accent">+4</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">x</div>
+        <div class="cell wide"></div>
+        <div class="cell wide"></div>
+        <div class="cell wide"></div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">+2</div>
+        <div class="cell wide"></div>
+        <div class="cell wide"></div>
+        <div class="cell wide"></div>
+      </div>
+    </div>
+    <p class="subtitle reveal d3" style="margin-top:.9rem; font-size:.9rem;">Same rules — multiply header × side for every cell.</p>
+  </div>
+
+  <!-- SLIDE 8: Binomial × Trinomial Fill -->
+  <div class="slide" id="s8">
+    <div class="slide-label">Example 3 · Binomial × Trinomial</div>
+    <h2>Step 2 — <span class="accent">Fill in the 6 cells</span></h2>
+    <div class="box-wrap">
+      <div class="box-label-row">
+        <div class="lbl wide accent">x²</div>
+        <div class="lbl wide accent">+3x</div>
+        <div class="lbl wide accent">+4</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">x</div>
+        <div class="cell wide fill highlight" style="font-size:.85rem;">x³</div>
+        <div class="cell wide fill" style="font-size:.85rem;">3x²</div>
+        <div class="cell wide fill" style="font-size:.85rem;">4x</div>
+      </div>
+      <div class="box-row">
+        <div class="lbl accent2">+2</div>
+        <div class="cell wide fill" style="font-size:.85rem;">2x²</div>
+        <div class="cell wide fill" style="font-size:.85rem; border-color:var(--accent3); background:#2e2700; color:var(--accent3);">6x</div>
+        <div class="cell wide fill highlight2" style="font-size:.85rem;">8</div>
+      </div>
+    </div>
+    <div class="card reveal d3" style="margin-top:.9rem; padding:.8rem 1.3rem; font-size:.92rem;">
+      x · x² = x³ &nbsp;|&nbsp; x · 3x = 3x² &nbsp;|&nbsp; x · 4 = 4x<br>
+      2 · x² = 2x² &nbsp;|&nbsp; 2 · 3x = <span class="accent3">6x</span> &nbsp;|&nbsp; 2 · 4 = 8
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Binomial × Trinomial Combine -->
+  <div class="slide" id="s9">
+    <div class="slide-label">Example 3 · Binomial × Trinomial</div>
+    <h2>Step 3 — <span class="accent3">Combine Like Terms</span></h2>
+    <div class="card reveal d1" style="margin-top:.5rem;">
+      <div class="equation" style="font-size:1.1rem;">x³ &nbsp;+&nbsp; <span class="accent3">3x² + 2x²</span> &nbsp;+&nbsp; <span class="accent">4x + 6x</span> &nbsp;+&nbsp; 8</div>
+      <div class="eq-arrow">↓ Combine like terms by degree</div>
+      <div class="equation" style="color:var(--accent); font-size:1.2rem;">x³ + 5x² + 10x + 8</div>
+    </div>
+    <div class="two-col reveal d2">
+      <div class="mini-card">
+        <h3>x² terms</h3>
+        <p style="font-size:.9rem;">3x² + 2x² = <span class="accent">5x²</span></p>
+      </div>
+      <div class="mini-card">
+        <h3>x terms</h3>
+        <p style="font-size:.9rem;">4x + 6x = <span class="accent">10x</span></p>
+      </div>
+    </div>
+    <p class="subtitle reveal d3" style="margin-top:.7rem; font-size:.9rem;"><strong>(x + 2)(x² + 3x + 4) = x³ + 5x² + 10x + 8</strong> ✓</p>
+  </div>
+
+  <!-- SLIDE 10: Key Reminders -->
+  <div class="slide" id="s10">
+    <div class="slide-label">Key Reminders</div>
+    <h2>Things to <span class="accent2">Watch Out For</span></h2>
+    <div class="card">
+      <ul class="steps">
+        <li class="reveal d1">
+          <span class="step-num" style="background:var(--accent2);">!</span>
+          <span><strong>Negative signs belong to the term.</strong> If you have (x − 3), the second term is <em>negative</em> 3. Carry that sign into every multiplication.</span>
+        </li>
+        <li class="reveal d2">
+          <span class="step-num" style="background:var(--accent2);">!</span>
+          <span><strong>Only combine like terms.</strong> x² and x are <em>not</em> like terms — they can't be added together.</span>
+        </li>
+        <li class="reveal d3">
+          <span class="step-num" style="background:var(--accent2);">!</span>
+          <span><strong>Every cell must be filled.</strong> A 2×2 box = 4 products. A 2×3 box = 6 products. Double-check before combining.</span>
+        </li>
+        <li class="reveal d4">
+          <span class="step-num" style="background:var(--accent3); color:var(--bg);">✓</span>
+          <span><strong>The box keeps you organized!</strong> It's easy to see which terms you've multiplied and which ones are like terms to combine.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: Summary -->
+  <div class="slide" id="s11">
+    <div class="slide-label">Wrap-Up</div>
+    <h1 class="reveal d1">You've got the <span class="accent">Box Method</span>! 🎉</h1>
+    <div class="two-col reveal d2" style="margin-top:1rem;">
+      <div class="mini-card">
+        <h3 style="color:var(--accent);">Binomial × Binomial</h3>
+        <p style="font-size:.9rem; color:var(--muted);">2×2 box → 4 cells → combine middle terms → <strong>trinomial</strong></p>
+      </div>
+      <div class="mini-card">
+        <h3 style="color:var(--accent2);">Binomial × Trinomial</h3>
+        <p style="font-size:.9rem; color:var(--muted);">2×3 box → 6 cells → combine like-degree terms → <strong>polynomial</strong></p>
+      </div>
+    </div>
+    <div class="card reveal d3" style="margin-top:1rem; text-align:center;">
+      <p style="font-size:1rem; font-weight:700; margin-bottom:.4rem;">The 3-step recipe:</p>
+      <p style="font-size:.95rem; color:var(--muted);">
+        <span class="accent">①</span> Set up the box &nbsp;→&nbsp;
+        <span class="accent">②</span> Fill every cell &nbsp;→&nbsp;
+        <span class="accent">③</span> Combine like terms
+      </p>
+    </div>
+    <p class="subtitle reveal d4" style="margin-top:.9rem; font-size:.9rem; color:var(--muted);">The box method works every time — even with bigger polynomials!</p>
+  </div>
+
+</div><!-- end slideshow -->
+
+<div id="controls">
+  <button id="prevBtn" onclick="changeSlide(-1)" disabled>← Back</button>
+  <span id="slide-counter">1 / 11</span>
+  <button id="nextBtn" onclick="changeSlide(1)">Next →</button>
+</div>
+
+<script>
+  const total = 11;
+  let current = 1;
+
+  function changeSlide(dir) {
+    document.getElementById('s' + current).classList.remove('active');
+    current += dir;
+    document.getElementById('s' + current).classList.add('active');
+    document.getElementById('slide-counter').textContent = current + ' / ' + total;
+    document.getElementById('prevBtn').disabled = current === 1;
+    document.getElementById('nextBtn').disabled = current === total;
+    document.getElementById('progress-fill').style.width = ((current / total) * 100) + '%';
+  }
+
+  // keyboard navigation
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && current < total) changeSlide(1);
+    if ((e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   && current > 1)     changeSlide(-1);
+  });
+
+  // init progress
+  document.getElementById('progress-fill').style.width = ((1 / total) * 100) + '%';
+</script>
+</body>
+</html>
